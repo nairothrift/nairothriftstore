@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAIROTHRIFT | Streetwear</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent:#fff;
+  --light-bg: rgba(255,255,255,0.05);
+  --card-bg: rgba(255,255,255,0.08);
+}
+
+/* Reset */
+*{ margin:0; padding:0; box-sizing:border-box; }
+body{ font-family:'Inter',sans-serif; background:linear-gradient(#1a1a1a,#333); color:var(--accent); overflow-x:hidden; }
+
+/* STAR FIELD */
+.stars{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none;}
+.star{ position:absolute; background:white; border-radius:50%; opacity:0.8; animation:twinkle 3s infinite alternate, drift 80s linear infinite;}
+@keyframes twinkle{ 0%{opacity:0.3;} 50%{opacity:1;} 100%{opacity:0.3;} }
+@keyframes drift{ 0%{transform:translate(0,0);} 100%{transform:translate(-600px,250px);} }
+
+/* HEADER */
+header{
+  position:fixed; top:0; width:100%; padding:25px 5%;
+  backdrop-filter:blur(15px); background:var(--light-bg);
+  border-bottom:1px solid rgba(255,255,255,0.15); z-index:1000;
+  display:flex; flex-direction:column; align-items:center;
+}
+header .logo{ font-family:'UnifrakturCook',cursive; font-size:2rem; }
+header nav{
+  margin-top:10px;
+  display:flex; gap:50px; font-size:0.9rem; letter-spacing:2px;
+  text-transform:uppercase;
+}
+header nav a{
+  text-decoration:none; color:white; font-weight:900; position:relative;
+}
+header nav a::after{
+  content:''; position:absolute; height:2px; width:0; background:white;
+  bottom:-6px; left:0; transition:0.3s;
+}
+header nav a:hover::after{ width:100%; }
+
+/* HERO */
+.hero{
+  height:100vh; display:flex; justify-content:center; align-items:center;
+  text-align:center; position:relative; padding-top:60px;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  background: linear-gradient(to bottom, rgba(200,200,200,0.05), rgba(50,50,50,0.3)),
+              url('https://images.unsplash.com/photo-1616627789882-730f79e10f26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=2070')
+              center/cover no-repeat;
+  z-index:0; 
+  box-shadow: inset 0 0 100px rgba(0,0,0,0.2);
+}
+.hero-content{ position:relative; z-index:2; }
+.hero h1{
+  font-size:clamp(3rem,10vw,8rem); animation:float 3s ease-in-out infinite alternate;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.hero p{ font-size:1.2rem; margin-top:10px; animation:float 3s ease-in-out infinite alternate 0.3s; text-shadow:0 2px 10px rgba(0,0,0,0.4);}
+.btn{
+  margin-top:20px; background:white; color:black; padding:15px 40px;
+  border-radius:30px; font-weight:900; animation:float 3s ease-in-out infinite alternate 0.6s;
+}
+.btn:hover{ transform:scale(1.05); background:#eee; }
+@keyframes float{ 0%{transform:translateY(0);} 50%{transform:translateY(-8px);} 100%{transform:translateY(0);} }
+
+/* CATEGORY FILTER */
+.category-tabs{
+  display:flex; justify-content:center; gap:30px; margin-bottom:40px; flex-wrap:wrap;
+}
+.category-tabs button{
+  background:none; border:1px solid rgba(255,255,255,0.3); color:white;
+  padding:10px 25px; border-radius:30px; font-weight:700; cursor:pointer; transition:0.3s;
+}
+.category-tabs button.active, .category-tabs button:hover{
+  background:white; color:black;
+}
+
+/* SHOP */
+.shop-section{ padding:100px 5%;}
+.grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:40px; }
+.product-card{
+  background:var(--card-bg); border-radius:10px; padding:15px;
+  cursor:pointer; transition:0.4s;
+  display:flex; flex-direction:column;
+  animation:floatCard 4s ease-in-out infinite alternate;
+}
+.product-card:hover{
+  transform:translateY(-15px) scale(1.03); 
+  box-shadow:0 20px 40px rgba(255,255,255,0.2);
+}
+.img-wrap{ aspect-ratio:1/1; overflow:hidden; border-radius:8px; background:#222;}
+.product-card img{ width:100%; transition:0.5s;}
+.product-card:hover img{ transform:scale(1.07);}
+.product-info{ margin-top:12px; display:flex; justify-content:space-between; font-size:0.95rem; font-weight:700; }
+
+/* floating product card subtle animation */
+@keyframes floatCard{ 0%{transform:translateY(0);} 50%{transform:translateY(-6px);} 100%{transform:translateY(0);} }
+
+/* CART */
+.cart-sidebar{
+  position:fixed; right:-400px; top:0; width:400px; height:100%; background:#111;
+  border-left:1px solid #222; padding:30px; z-index:2000; transition:0.5s;
+}
+.cart-sidebar.open{ transform:translateX(-400px);}
+.continue-shopping{text-align:center; margin-top:20px; font-size:0.75rem; opacity:0.6;}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<header id="nav">
+  <div class="logo">NAIROTHRIFT</div>
+  <nav>
+    <a href="#hero">Home</a>
+    <a href="#shop">Shop</a>
+    <a href="javascript:void(0)" onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</a>
+  </nav>
+</header>
+
+<section id="hero" class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <h1>MEET THE STREETS</h1>
+    <p>Curated streetwear for every style</p>
+    <a href="#shop" class="btn">Shop Now</a>
+  </div>
+</section>
+
+<section id="shop" class="shop-section">
+  <div class="category-tabs">
+    <button class="active" onclick="filterProducts('All', this)">All</button>
+    <button onclick="filterProducts('Hoodies', this)">Hoodies</button>
+    <button onclick="filterProducts('Tees', this)">Tees</button>
+    <button onclick="filterProducts('Accessories', this)">Accessories</button>
+  </div>
+  <div class="grid"></div>
+</section>
+
+<div id="cart" class="cart-sidebar">
+  <h2>Your Bag</h2>
+  <div id="cart-items"></div>
+  <h3 id="total">Total: KSh 0</h3>
+  <button onclick="checkout()" class="btn">Checkout via WhatsApp</button>
+  <p onclick="toggleCart()" class="continue-shopping">Continue Shopping</p>
+</div>
+
+<script>
+// stars
+const stars=document.getElementById('stars');
+for(let i=0;i<150;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const size=Math.random()*2+1;
+  s.style.width=size+'px'; s.style.height=size+'px';
+  s.style.top=Math.random()*100+'%'; s.style.left=Math.random()*100+'%';
+  stars.appendChild(s);
+}
+
+// products
+let allProducts=[
+  {name:"Obsidian Hoodie",price:3500,image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=800",category:"Hoodies"},
+  {name:"Shadow Oversized Tee",price:1800,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800",category:"Tees"},
+  {name:"Retro Cap",price:1200,image:"https://images.unsplash.com/photo-1593032465176-d1f26b1b2a0e?w=800",category:"Accessories"}
+];
+
+let cart=[];
+
+// filter products
+function filterProducts(category, btn){
+  document.querySelectorAll('.category-tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const grid=document.querySelector('.grid');
+  grid.innerHTML='';
+  allProducts.filter(p=>category==='All'||p.category===category).forEach(p=>{
+    const card=document.createElement('div');
+    card.className='product-card';
+    card.innerHTML=`<div class="img-wrap"><img src="${p.image}"></div><div class="product-info"><h3>${p.name}</h3><span>KSh ${p.price}</span></div>`;
+    card.onclick=()=>{ addToCart(p.name,p.price); }
+    grid.appendChild(card);
+  });
+}
+
+filterProducts('All', document.querySelector('.category-tabs button'));
+
+function toggleCart(){document.getElementById('cart').classList.toggle('open');}
+
+function addToCart(name,price){
+  cart.push({name,price});
+  updateCart();
+  toggleCart();
+}
+
+function updateCart(){
+  const list=document.getElementById('cart-items');
+  const count=document.getElementById('cart-count');
+  const total=document.getElementById('total');
+  list.innerHTML='';
+  let sum=0;
+  cart.forEach(i=>{
+    sum+=i.price;
+    list.innerHTML+=`<div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span>${i.name}</span><span>KSh ${i.price}</span></div>`;
+  });
+  count.innerText=cart.length;
+  total.innerText=`Total: KSh ${sum.toLocaleString()}`;
+}
+
+function checkout(){
+  if(cart.length===0){ alert('Bag is empty'); return; }
+  let items=cart.map(i=>i.name).join(", ");
+  let total=cart.reduce((a,b)=>a+b.price,0);
+  let msg=`NAIROTHRIFT ORDER:%0AItems: ${items}%0ATotal: KSh ${total}`;
+  window.open(`https://wa.me/254703859248?text=${msg}`,'_blank');
+  cart=[];
+  updateCart();
+  toggleCart();
+}
+
+window.addEventListener('scroll',()=>{
+  const nav=document.getElementById('nav');
+  nav.style.backdropFilter=window.scrollY>50?'blur(20px)':'blur(15px)';
+});
+</script>
+</body>
+</html>
